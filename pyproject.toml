@@ -1,0 +1,20 @@
+[project]
+name = "fastmcp-server-calendar-reminder-mcp"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Mohd Amaan Khan", email = "khan.amaan1298@gmail.com" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "fastmcp>=4.2.10",
+    "tzdata>=2026.6",
+]
+
+[project.scripts]
+fastmcp-server-calendar-reminder-mcp = "fastmcp_server_calendar_reminder_mcp:main"
+
+[build-system]
+requires = ["uv_build>=0.13.16,<0.14.0"]
+build-backend = "uv_build"

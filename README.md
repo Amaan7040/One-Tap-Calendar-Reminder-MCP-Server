@@ -2,7 +2,7 @@
 
 A stateless, zero-database, zero-configuration **Model Context Protocol (MCP)** server built with [FastMCP](https://github.com/jlowin/fastmcp). It transforms any meeting, reminder, or unstructured text schedule into universal **RFC 5545 `.ics` calendar files** along with **1-click Google Calendar and Outlook Web quick-add links**.
 
-Designed for public cloud deployment and seamless integration as a **Claude Custom Connector**, it works across **Android, iOS, macOS, Windows, and Linux** without requiring user OAuth, calendar API keys, or `.env` secrets.
+Designed for free public cloud deployment and seamless integration as a **Claude Custom Connector**, it works across **Android, iOS, macOS, Windows, and Linux** without requiring user OAuth, calendar API keys, or `.env` secrets.
 
 ---
 
@@ -11,6 +11,7 @@ Designed for public cloud deployment and seamless integration as a **Claude Cust
 - **Zero Setup & Stateless:** No database, API keys, or environment secrets required.
 - **Automatic Device Timezone (`LOCAL` Default):** Uses RFC 5545 floating timestamps by default so events open in the recipient device's local timezone automatically, while also supporting explicit IANA zones (`Asia/Kolkata`, `America/New_York`, `Europe/London`, `UTC`) and common shortcuts (`IST`, `EST`, `PST`, `GST`).
 - **Universal `.ics` + 1-Click Web Links:** Every generated event returns a downloadable `.ics` payload (compatible with Apple Calendar, Google Calendar, Outlook, Samsung Calendar, and Thunderbird) plus direct Google Calendar and Outlook Web URLs.
+  > **Note on Reminders:** Opening the downloaded `.ics` file imports all custom alert reminders (`VALARM`) directly into your calendar app, whereas 1-click browser links use your calendar's default notification setting.
 - **Multi-Event Schedule Bundling:** Pack an entire exam datesheet, multi-day trip itinerary, or conference agenda into a single `.ics` file for one-tap import.
 - **Full Recurrence (`RRULE`) & Multi-Reminder Support:** Create `DAILY`, `WEEKLY`, `MONTHLY`, or `YEARLY` reminders with custom weekday filters (`MO`, `WE`, `FR`), occurrence counts, end dates, and multiple `VALARM` alerts.
 
@@ -19,7 +20,7 @@ Designed for public cloud deployment and seamless integration as a **Claude Cust
 ## Project Structure
 
 ```text
-FASTMCP SERVER Calendar Reminder MCP/
+One-Tap-Calendar-Reminder-MCP-Server/
 ├── .github/                                     # GitHub workflows and repository configs
 ├── src/
 │   └── fastmcp_server_calendar_reminder_mcp/
@@ -34,21 +35,62 @@ FASTMCP SERVER Calendar Reminder MCP/
 
 ---
 
+## Free Cloud Deployment (FastMCP Cloud / Horizon)
+
+You can deploy this MCP server for free in under two minutes using **FastMCP Cloud (Prefect Horizon)**:
+
+1. Push or fork this repository to your GitHub account (`https://github.com/Amaan7040/One-Tap-Calendar-Reminder-MCP-Server`).
+2. Go to **[https://horizon.prefect.io/](https://horizon.prefect.io/)** and sign in with GitHub.
+3. Click **Deploy Server** and select your repository.
+4. Fill in the deployment settings:
+
+| Setting | Value |
+| :--- | :--- |
+| **Server name** | `onetap-calendar-reminder` *(or any unique slug)* |
+| **Entrypoint** | `main.py` |
+| **Environment Variables** | Leave blank *(none required)* |
+
+5. Click **Deploy Server**. Once deployed, your live MCP endpoint will be:
+   ```text
+   https://<your-server-name>.fastmcp.app/mcp
+   ```
+6. **Enable Public Access (Important):** Open your server's **Settings / Access** section in Horizon and switch visibility from **Private** to **Public** (unauthenticated access) so Claude can connect without triggering a `401 Unauthorized` sign-in error.
+
+*(Alternative Hosting: You can also deploy this repo on **Render**, **Railway**, or **Google Cloud Run** using `pip install -r requirements.txt` as the build command and `python main.py` as the start command—the `PORT` variable is detected automatically.)*
+
+---
+
+## Connecting to Claude Desktop App (Custom Connector)
+
+Once your server is live on `https://horizon.prefect.io/`, connect it to the **Claude Desktop** app:
+
+1. Open the **Claude Desktop** app on Windows or macOS.
+2. Go to **Settings → Connectors** *(or click **Plugins** in the left sidebar)*.
+3. Click **Add Custom Connector**.
+4. Enter the connector details:
+   - **Name:** `OneTap Calendar Reminder`
+   - **Remote MCP Server URL:**
+     ```text
+     https://<your-server-name>.fastmcp.app/mcp
+     ```
+5. Leave the OAuth / authentication fields blank and click **Add** (click **Connect** if it appears under *Not active*).
+6. Open any chat, enable **OneTap Calendar Reminder** from the **Tools / Connectors** menu, and ask Claude to set reminders or generate calendar invites.
+
+---
+
 ## Local Setup & Testing
 
 ### 1. Prerequisites
 - Python **3.10+**
 - [`uv`](https://docs.astral.sh/uv/) (recommended) or `pip`
 
-### 2. Install Dependencies
-Using `uv`:
+### 2. Clone & Install Dependencies
 ```bash
+git clone [https://github.com/Amaan7040/One-Tap-Calendar-Reminder-MCP-Server.git](https://github.com/Amaan7040/One-Tap-Calendar-Reminder-MCP-Server.git)
+cd One-Tap-Calendar-Reminder-MCP-Server
 uv add fastmcp tzdata
 ```
-Or using `pip`:
-```bash
-pip install -r requirements.txt
-```
+*(Or with `pip`: `pip install -r requirements.txt`)*
 
 ### 3. Run the MCP Server (HTTP Mode)
 ```bash
@@ -70,38 +112,6 @@ PORT=9000 uv run python main.py
 ```bash
 uv run fastmcp dev inspector main.py
 ```
-
----
-
-## Public Cloud Deployment (Render / Railway / Cloud Run)
-
-This server is completely stateless and automatically reads the `PORT` environment variable assigned by your hosting provider (defaulting to `8000`).
-
-| Setting | Value |
-| :--- | :--- |
-| **Runtime** | Python 3 |
-| **Root Directory** | `.` (Repository Root) |
-| **Build Command** | `pip install -r requirements.txt` |
-| **Start Command** | `python main.py` |
-| **Environment Variables** | None required (`PORT` is auto-detected) |
-
-Once deployed, your public MCP endpoint will be:
-```text
-https://<your-deployed-domain>/mcp
-```
-
----
-
-## Connecting to Claude (Custom Connector)
-
-1. Open **Claude** (Web, Desktop, or Mobile) and navigate to **Settings → Connectors**.
-2. Click **Add Custom Connector**.
-3. Set the connector name to **OneTap Calendar Reminder** and paste your deployed MCP URL:
-   ```text
-   https://<your-deployed-domain>/mcp
-   ```
-4. Leave the OAuth / authentication fields blank and click **Add**.
-5. Enable **OneTap Calendar Reminder** in your chat tools menu and start creating calendar reminders.
 
 ---
 
@@ -131,10 +141,10 @@ https://<your-deployed-domain>/mcp
 - **Single Reminder / Meeting:**
   > *"Set a calendar reminder for a Project Demo tomorrow from 4:00 PM to 4:45 PM with alerts 15 minutes and 1 hour before, plus Google Meet link `https://meet.google.com/abc-defg-hij`."*
 - **Multi-Event Datesheet / Trip Plan:**
-  > *"Turn this exam schedule into a single downloadable `.ics` file: Operating Systems on 2026-12-20 at 10:00 AM (3 hours), Computer Networks on 2026-12-23 at 10:00 AM (3 hours), and AI Lab Viva on 2026-12-26 at 2:00 PM (2 hours)."*
+  > *"Turn this exam schedule into a single calendar file: Operating Systems on 2026-12-20 at 10:00 AM (3 hours), Computer Networks on 2026-12-23 at 10:00 AM (3 hours), and AI Lab Viva on 2026-12-26 at 2:00 PM (2 hours)."*
 - **Recurring Routine:**
   > *"Create a recurring calendar reminder for Team Standup every Monday, Wednesday, and Friday at 9:30 AM for 30 minutes, repeating for 12 sessions."*
 - **Cross-Timezone Call:**
-  > *"Create a `.ics` calendar invite for a client call on 2026-12-22 at 6:00 PM EST for 45 minutes."*
+  > *"Create a calendar invite for a client call on 2026-12-22 at 6:00 PM EST for 45 minutes."*
 
 ---
